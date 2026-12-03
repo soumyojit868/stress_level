@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student stress check</title>
+<style>
+  :root {
+    --bg: #f3f6f7; --card: #ffffff; --ink: #1d2b32; --muted: #5d6f78;
+    --line: #d5dee2; --accent: #1f6f78;
+    --low: #2e8b57; --medium: #d99a1e; --high: #c8453b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141c20; --card: #1c272c; --ink: #e8eef0; --muted: #98a9b1; --line: #33434a; --accent: #4fb3bd; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 18px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .q { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .q:last-of-type { border-bottom: 0; }
+  label.title { display: block; font-weight: 600; margin-bottom: 8px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .val { min-width: 2.2ch; text-align: right; font-weight: 700; color: var(--accent); }
+  input[type=number], select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid var(--line);
+         border-radius: 8px; background: var(--card); color: var(--ink); }
+  .choices { display: flex; gap: 10px; }
+  .choices label { flex: 1; text-align: center; padding: 10px; border: 1px solid var(--line);
+         border-radius: 8px; cursor: pointer; }
+  .choices input { position: absolute; opacity: 0; }
+  .choices label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .choices label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { margin-top: 20px; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 600;
+         border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #result { margin-top: 20px; padding: 22px; border-radius: 12px; text-align: center;
+         border: 2px solid var(--line); display: none; }
+  #result .level { font-size: 2rem; font-weight: 800; }
+  #result.Low { border-color: var(--low); } #result.Low .level { color: var(--low); }
+  #result.Medium { border-color: var(--medium); } #result.Medium .level { color: var(--medium); }
+  #result.High { border-color: var(--high); } #result.High .level { color: var(--high); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .err { color: var(--high); margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Student stress check</h1>
+  <p class="sub">Answer 11 quick questions. The model estimates your stress level.</p>
+
+  <form id="f" class="card" novalidate>
+    <div class="q">
+      <span class="title" style="font-weight:600;display:block;margin-bottom:8px">Do you take tuition?</span>
+      <div class="choices">
+        <label><input type="radio" name="tuition" value="yes"> Yes</label>
+        <label><input type="radio" name="tuition" value="no"> No</label>
+      </div>
+    </div>
+
+    <div class="q"><label class="title" for="exam_frequency">How often do you have exams? (1 = rarely, 10 = constantly)</label>
+      <div class="row"><input type="range" id="exam_frequency" name="exam_frequency" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="sleep_hours">How many hours do you sleep per night?</label>
+      <input type="number" id="sleep_hours" name="sleep_hours" min="0" max="16" step="0.5" placeholder="e.g. 6.5"></div>
+
+    <div class="q"><label class="title" for="assignment_load">Assignment load (1 = light, 10 = heavy)</label>
+      <div class="row"><input type="range" id="assignment_load" name="assignment_load" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="screen_time">Screen time (1 = very little, 10 = all day)</label>
+      <div class="row"><input type="range" id="screen_time" name="screen_time" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="family_income">Family income level</label>
+      <select id="family_income" name="family_income">
+        <option value="">Choose one</option>
+        <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+      </select></div>
+
+    <div class="q"><label class="title" for="peer_pressure">Peer pressure (1 = none, 10 = intense)</label>
+      <div class="row"><input type="range" id="peer_pressure" name="peer_pressure" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="anxiety_level">Anxiety level (1 = calm, 10 = very anxious)</label>
+      <div class="row"><input type="range" id="anxiety_level" name="anxiety_level" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="family_support">Family support (1 = none, 10 = excellent)</label>
+      <div class="row"><input type="range" id="family_support" name="family_support" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q"><label class="title" for="social_media_use">Social media use (1 = rarely, 10 = constantly)</label>
+      <div class="row"><input type="range" id="social_media_use" name="social_media_use" min="1" max="10" value="5"><span class="val"></span></div></div>
+
+    <div class="q">
+      <span class="title" style="font-weight:600;display:block;margin-bottom:8px">Do you do physical exercise?</span>
+      <div class="choices">
+        <label><input type="radio" name="physical_exercise" value="yes"> Yes</label>
+        <label><input type="radio" name="physical_exercise" value="no"> No</label>
+      </div>
+    </div>
+
+    <button type="submit">Predict my stress level</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="result" aria-live="polite">
+    <div>Predicted stress level</div>
+    <div class="level" id="level"></div>
+    <div class="note">This is a model estimate, not a medical diagnosis. If you feel overwhelmed, talk to someone you trust or a counsellor.</div>
+  </div>
+</main>
+
+<script>
+  // live slider numbers
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    const out = r.parentElement.querySelector('.val');
+    const sync = () => out.textContent = r.value;
+    r.addEventListener('input', sync); sync();
+  });
+
+  document.getElementById('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('err'); err.textContent = '';
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    const required = ['tuition','sleep_hours','family_income','physical_exercise'];
+    if (required.some(k => !data[k])) { err.textContent = 'Please answer every question.'; return; }
+
+    try {
+      const res = await fetch('/predict', { method: 'POST',
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!res.ok) { err.textContent = out.error || 'Something went wrong.'; return; }
+      const box = document.getElementById('result');
+      box.className = out.stress_level; box.style.display = 'block';
+      document.getElementById('level').textContent = out.stress_level;
+      box.scrollIntoView({behavior: 'smooth', block: 'center'});
+    } catch (x) { err.textContent = 'Could not reach the server. Is it running?'; }
+  });
+</script>
+</body>
+</html>
