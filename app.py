@@ -1,4 +1,5 @@
 import __main__
+from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
@@ -6,7 +7,8 @@ from flask import Flask, render_template, request, jsonify
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-app = Flask(__name__)
+BASE = Path(__file__).resolve().parent
+app = Flask(__name__, template_folder=str(BASE / "templates"))
 
 
 # ---- Same helpers/classes as your Colab notebook (needed to open the saved model) ----
@@ -55,7 +57,7 @@ def temp_apply(p, T):
     return e / e.sum(axis=1, keepdims=True)
 
 
-bundle = joblib.load("lorca_bundle.joblib")
+bundle = joblib.load(BASE / "lorca_bundle.joblib")
 LABELS = ["Low", "Medium", "High"]
 
 # form field -> dataset column name
